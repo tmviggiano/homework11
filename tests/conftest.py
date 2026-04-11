@@ -33,12 +33,12 @@ logger = logging.getLogger(__name__)
 # ======================================================================================
 fake = Faker()
 Faker.seed(12345)
-database_url = "postgresql://postgres:postgres@localhost:5432/fastapi_db"
+database_url_local = "postgresql://postgres:postgres@localhost:5432/fastapi_db"
 
-logger.info(f"Using database URL: {database_url}")
+logger.info(f"Using database URL: {database_url_local}")
 
 # Create an engine and sessionmaker based on DATABASE_URL using factory functions
-test_engine = get_engine(database_url=settings.DATABASE_URL)
+test_engine = get_engine(database_url=database_url_local)
 TestingSessionLocal = get_sessionmaker(engine=test_engine)
 
 # ======================================================================================
@@ -104,7 +104,7 @@ class ServerStartupError(Exception):
 # ======================================================================================
 # Primary Database Fixtures
 # ======================================================================================
-@pytest.fixture(scope="session", autouse=False)
+@pytest.fixture(scope="session", autouse=True)
 def setup_test_database(request):
     """
     Initialize the test database once per session:
@@ -120,11 +120,9 @@ def setup_test_database(request):
     logger.info("Dropped all existing tables.")
 
     # Create all tables
-    Base.metadata.create_all(bind=test_engine)
-    logger.info("Created all tables based on models.")
 
     # Initialize the database (e.g., run migrations or seed data)
-    init_db()
+    init_db(test_engine)
     logger.info("Initialized the test database with initial data.")
 
     yield  # All tests run here
@@ -134,7 +132,7 @@ def setup_test_database(request):
         logger.info("Skipping drop_db due to --preserve-db flag.")
     else:
         logger.info("Cleaning up test database...")
-        drop_db()
+        drop_db(test_engine)
         logger.info("Dropped test database tables.")
 
 @pytest.fixture
