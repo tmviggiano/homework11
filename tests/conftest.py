@@ -33,12 +33,12 @@ logger = logging.getLogger(__name__)
 # ======================================================================================
 fake = Faker()
 Faker.seed(12345)
-database_url_local = "postgresql://postgres:postgres@localhost:5432/fastapi_db"
 
-logger.info(f"Using database URL: {database_url_local}")
+
+logger.info(f"Using database URL: {settings.DATABASE_URL}")
 
 # Create an engine and sessionmaker based on DATABASE_URL using factory functions
-test_engine = get_engine(database_url=database_url_local)
+test_engine = get_engine(database_url=settings.DATABASE_URL)
 TestingSessionLocal = get_sessionmaker(engine=test_engine)
 
 # ======================================================================================
